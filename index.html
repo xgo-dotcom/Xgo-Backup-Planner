@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<!-- © 2026 Joel Garland / Xgo — All Rights Reserved. Do not copy, redistribute or use commercially without permission. -->
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xgo Backup Planner — v1000.0</title>
+<meta name="description" content="Original Xgo 3-2-1 backup planner: list your files, photos and projects, tick off 3 copies / 2 media types / 1 offsite, estimate storage, pick a schedule and test your restores. Planner only — it does not back up, copy, sync or scan anything.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07090d;--panel:#0e141c;--panel2:#14202e;--line:#24384d;--accent:#35d3ff;--accent2:#8be9ff;--text:#eaf4fb;--muted:#9db4c6;--amber:#ffb020;--red:#ff5a5a;--green:#2ee66b;--fs:15px}
+html,body{max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs);line-height:1.55;padding-left:64px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 30px;min-width:0}
+header{padding:22px 0 8px;text-align:center}
+.logo{font-size:clamp(22px,7vw,40px);font-weight:800;letter-spacing:1px;color:var(--accent);text-shadow:0 0 18px rgba(53,211,255,.35)}
+.logo span{color:var(--text)}
+.tag{color:var(--muted);font-size:13px;margin-top:4px}
+.badge{display:inline-block;margin-top:10px;padding:3px 12px;border:1px solid var(--accent);color:var(--accent2);border-radius:999px;font-size:12px;letter-spacing:1px}
+.rail{position:fixed;left:0;top:0;bottom:0;width:56px;background:#05070a;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;overflow-y:auto;overflow-x:hidden;z-index:10;scrollbar-width:thin}
+.rail button{width:44px;height:44px;flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;font-size:19px;cursor:pointer;padding:0}
+.rail button.on{border-color:var(--accent);color:var(--accent2);background:var(--panel2)}
+.rail button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;min-width:0}
+.card h2{font-size:18px;color:var(--accent2);margin-bottom:6px;overflow-wrap:break-word}
+.card h3{font-size:15px;margin:16px 0 4px;color:var(--accent)}
+.card p,.card li{color:#d9e8f2;overflow-wrap:break-word}
+ul,ol{padding-left:20px;margin:8px 0}li{margin:6px 0}
+.muted{color:var(--muted);font-size:13px}
+.warn{border-left:4px solid var(--amber);background:rgba(255,176,32,.08);padding:10px 12px;border-radius:8px;margin:12px 0}
+.good{border-left:4px solid var(--green);background:rgba(46,230,107,.08);padding:10px 12px;border-radius:8px;margin:12px 0}
+.privacy-note{border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:13px}
+.btn{display:inline-block;background:var(--panel2);border:1px solid var(--accent);color:var(--accent2);border-radius:10px;padding:9px 14px;margin:6px 6px 6px 0;cursor:pointer;font:inherit;font-size:14px;max-width:100%}
+.btn:active{transform:scale(.98)}
+.btn.ghost{border-color:var(--line);color:var(--muted)}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.armed{background:rgba(255,90,90,.15);color:#fff;border-color:var(--red)}
+.btn.pick.on{background:var(--accent);color:#04222e;font-weight:700}
+label{display:block;margin:12px 0 4px;color:var(--muted);font-size:13px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;max-width:100%;background:#04070b;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font:inherit;margin:4px 0 10px}
+textarea{min-height:120px;resize:vertical}
+.bar{height:14px;background:#04070b;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--green));width:0;transition:width .3s}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px;min-width:0}
+.stat{background:#04070b;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--accent2);overflow-wrap:anywhere}
+.check{display:flex;gap:10px;align-items:flex-start;background:#04070b;border:1px solid var(--line);border-radius:10px;padding:11px;margin:8px 0;cursor:pointer}
+.check input{margin-top:3px;accent-color:var(--green);width:18px;height:18px;flex:0 0 auto}
+.check.done{border-color:var(--green)}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#04070b;border:1px solid var(--line);border-radius:10px;padding:11px;margin:8px 0;min-width:0}
+.item .meta{min-width:0;overflow-wrap:anywhere}
+.item .del{flex:0 0 auto;margin:0;padding:6px 10px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--muted);margin-right:4px}
+.pill.critical{border-color:var(--red);color:var(--red)}
+.pill.high{border-color:var(--amber);color:var(--amber)}
+.status{min-height:20px;color:var(--accent2);font-size:13px;margin:6px 0}
+.err{color:var(--red)}
+table{width:100%;max-width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;overflow-wrap:anywhere}
+th{color:var(--accent2)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0 10px}
+img,video,canvas,svg{max-width:100%;height:auto}
+@media(max-width:420px){.card{padding:14px}table{font-size:12px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.rail,.btn{display:none}body{padding-left:0;background:#fff;color:#000}.card{border-color:#999;background:#fff}.card p,.card li{color:#000}}
+/* Xgo SpaceX-Watch style pass: 3D watermark + spacey buttons + smaller clearer font */
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif!important;font-size:15.5px!important;font-weight:500;line-height:1.55!important;letter-spacing:.015em;color:#f8fbff}
+@media(max-width:640px){body{font-size:15px!important}}
+header,header.top,.hero{position:relative;overflow:hidden;isolation:isolate}
+.xgo-watermark{position:absolute;left:50%;top:50%;width:clamp(250px,68vw,390px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;opacity:.30;transform:translate(-50%,-50%) perspective(700px) rotateX(12deg) rotateY(-14deg);filter:drop-shadow(0 24px 34px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(34,211,238,.55));-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 72%);mask-image:radial-gradient(circle,#000 55%,transparent 72%);pointer-events:none;z-index:0;animation:xgoFloat 8s ease-in-out infinite}
+@media(max-width:640px){.xgo-watermark{width:min(330px,86vw);opacity:.27}}
+@keyframes xgoFloat{0%,100%{transform:translate(-50%,-52%) perspective(700px) rotateX(12deg) rotateY(-14deg)}50%{transform:translate(-50%,-47%) perspective(700px) rotateX(8deg) rotateY(-6deg) scale(1.03)}}
+header>*{position:relative;z-index:2}
+h1{text-shadow:0 3px 14px rgba(0,0,0,.9),0 0 22px rgba(34,211,238,.35)}
+nav.rail,.rail{perspective:520px}
+nav.rail button,.rail button{position:relative;overflow:visible;color:#eaf6ff!important;font-size:11.5px!important;font-weight:700;text-shadow:0 1px 3px rgba(0,0,10,.9);background:radial-gradient(1.5px 1.5px at 18% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 30%,#bae6fd 50%,transparent 51%),radial-gradient(1.2px 1.2px at 62% 78%,#f0abfc 50%,transparent 51%),linear-gradient(145deg,rgba(168,85,247,.42),rgba(34,211,238,.28) 45%,rgba(3,12,24,.96))!important;border:1px solid rgba(103,232,249,.65)!important;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(2,8,16,.85),0 4px 0 rgba(2,10,18,.95),0 9px 16px rgba(0,0,0,.5);transform-style:preserve-3d;transition:transform .22s cubic-bezier(.2,1.65,.35,1),box-shadow .22s;animation:railPopIn .48s cubic-bezier(.2,1.65,.35,1) backwards}
+@keyframes railPopIn{from{opacity:0;transform:translateY(12px) rotateX(-50deg) scale(.8)}60%{opacity:1;transform:translateY(-4px) rotateX(8deg) scale(1.07)}to{opacity:1;transform:none}}
+nav.rail button:hover,.rail button:hover,nav.rail button:focus-visible,.rail button:focus-visible{transform:translateY(-3px) rotateX(7deg) rotateY(-7deg) scale(1.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 0 rgba(2,10,18,.95),0 14px 22px rgba(0,0,0,.55),0 0 22px rgba(168,85,247,.65)}
+nav.rail button.on,.rail button.on,nav.rail button.active,.rail button.active{color:#fff!important;border-color:#fbbf24!important;transform:translateY(-2px) scale(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 5px 0 rgba(2,10,18,.95),0 12px 20px rgba(0,0,0,.55),0 0 18px rgba(251,191,36,.55)}
+.xgo-diagram{background:rgba(3,12,24,.72);border:1px solid rgba(103,232,249,.4);border-radius:16px;padding:14px;margin:14px 0}
+.xgo-diagram svg{width:100%;height:auto;display:block}
+.xgo-diagram figcaption{font-size:13px;opacity:.9;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.xgo-watermark,nav.rail button,.rail button{animation:none!important;transition:none!important}}
+</style>
+<link rel="icon" type="image/webp" href="data:image/webp;base64,UklGRg4kAABXRUJQVlA4IAIkAADwmgCdASoAAQABPpVCmkmlo6IkKxNMqLASiWJrUsgPQCHc/rI/vf+x563HPf19IkPPxnuPTP+tf+n7gnjmew/zR/zr/mfs77vX/M9e3+f9JLqnfQT6Y3+6Y7bMRbtgWWu9vwgFvw7RTvlxbfbH2AuGqoDfz//Q+jfou+u/YV/n/VL9IhA7XwfWOFVczlLEOltK+TqywwXs08Ij0+YWO3YXXWI9PIrfOomBrr1LKJ6n13BWOu53XExfeq/zWd2Youiphh4tb8f42Iru8fdo6c2P/AgNu3Uu+9ONvAlv5IRfr4mlFE0K0QAKqK5Ky1xHKoRxxmtxrk1ebzsAuJkEYjp6OS/jXX/zxlIQ1Eb+NzhvQuJOs38Bwfo6dD1OMRCdu7swxIMTZZwFwfjToPaAeK41TFqxBao2NMpzG+Gb0dt/GxLJ6F6g1Nb3ZaL3boNo/he6e8e8rHL9uSjKLeGGbuWAt2EmOYdxSyVLDKKKTGUSc+pDDtWVoZ5vvtXR0YwgPF1Crrc2tb4Ji9dZODVwLdqnSgZCjDqj6rpB/XGC9nNIgLUcG7kYvyfxNV0NB+UrQKXmbi9BlTrzLj/jc5XjHU1kbChlaaeNLRHhQmLqk1z1UzBBEAeIOMjmVu7qJueF3ZtxpPARobbvTheFe5p/+Ugh+Xxvp6bciIDS9QaoOlyGaemifWbkPUNIs2CvcIpANBMSrsGkU4i4omGhjHPNdKujCrQypWIiuDE7ZcIk3P0zb9nmEyOi/5uULDomyx2bnBx9qpQzungUaAO+eP9IdtL6QHeAacf5e6S7cqt6Ys2oqDwFPk4WIOkuJNo/mODo/tt0Nbio8wTavvespWpdwjgnPZo3ZqWBp57/ykmPtme18VOFX7rNEX56YWJo7PdrKZnSRQHLiOq+qa9blG6yQA6NZR8MJBYsCj31y+hKNQsdu01IAyJElVWKH4NyHXepjU8fOTc0RSrQw3NUyQDduB+0yhW/KtfZO7uOYroyrvbmILwCeGr3HdXFjGTdUPosLh+QWGCva3BX9zP9JempVCCbkxbrx2dyv9mVF9xuqc9sbqECa4JpTVRC93f2VoDUWUqWH/nUGHkpnLGFfCzgNoX6dPve1mpgwZUhQbl/g9/6ACHetcNun+2WXiux/0CiDnbpDhtCHatuMXFvtQZvAOAofsPNxKDiVRDRbO+eLQpR5H8Z/ZoVxo5pJjYvnXYIPB64Q9gdqdkNqsvsjcj1Sk3Q+rEvLFzD5pZhKDn3fCuqsGnCOEAwVupXqQR+QBmm/X3fqd7T1DyXA91MTVpE9CxA0+4F0alIyQ03BqRiXBvN7tB21Q3iPYRWCfz3IMtBxBMqjNtUloIZpLe0b+2CJTT0OBjxmIySGdrYJHIR1aNL/C03heEX2UzI64kIwL9UlISId1dnLNuHV2w5aEt/GM7UUcT6kihr/WW9GUk6jh2Q42b+MV455odxvL7Lw1nQIO+ldU7XL+99XMd4SBFAefAt5AqPXiZRW2J60TYdFmJFX11PA5fsUu2+V3XmODtUgBit3EEeCxEV1bbGiALk+IeMov5gcOcK+5/Ert/oj6ieGe+IEizdEqlZN6L0MSI7uz8ohjgkF/qxvfmysAa2KwIUBk1NeyH9HKUcsEBZsg78LwWXgw/HDSzjA7/wRWZm+gAA/v1sFti9A+veXLsZ88YGTOCWs9b9AvIQf+Lwx8iVRzPooT23fTRk1Xqfubs3Ib1iVYirMyRjizV6vyNdtX8O5tadEKrLqneKpBjeJfasU0RQ/xGj985NXssIbZ0SpUpB5dhbRAr1+f5Qa6bc3f8vvG7CQaHOXzQA8XFGc0dgncSYF42Tba67QBkTujfYxyjaDwSVCYDPx455nnUhfPsfB1hxgwNf7rWZn2C+iRVjm0xt6alroZDkPvcK44Ex1yQkXBNV+ChT3iecECbWLhGNyxxk8naLHIDiA9aPGKV99/Sml1cbss96LGItHKgBoOQQRPU5tneFrqSS7bvtIreXqOdEDOlMAF5rmIGnoBNsjUvj9goIjE2SJiQP3wqLmOS5/XWOsbUig8MUH33DYlfDwfBMt7z84V1vauznWqlmH2hEEl/b0QJMsgQdlKpZ817ImJzlko/1sbyR9V5wHmDCQnd+qd1ujPSmUhe7CKnxC76t25mvphk1VDJH/3HEPeF/+24U/JmVlOZ2//gQmkaZJvAxpimooX3pbtiqzjdOf/IvtOCz3jCi4xeyctOUTOLxAZdesL5nGGjnOC1pr1TXVLe/+xI3m27/tyblg/2L7/IOF72jOZjSWYeFMCfG3AMwpqQqxwkYshLB4pKldNPhl6VS5jO7KJ3UOKkoD1av8Hi5JK0ZrdH7WW7kc8TeI7Lj+lnSiVq75DWsaEhAOm+oHRFIcIRkA/UV8Er792JebCAbg0u2YA+Ur10hXJLsCQZjcEfZQaOyP4uWyraL0eKwTKlCtIeelsLJ3xN4wRUwof9Mg06j1G/OJgo0Kd9c0WhYQ+q6L5aVODw78pgoleZg7dmxGZldDE5T2r6mN/OLOoWnLbKLuZ4ZFnC7A55gLKug+HL77Gm974YPXcLSHuIzG56FT+Q9RK4iY12y4i8bihiwAXXHs7nmrJbGPqf9PzQw5G1EBJmP/l2QtMXm5z83vfiObfKqY97A+xj637JoclUeVjhk35INbZHpypj7e/2VS3D9CXA4EURn3RxzJtDV1vh3BN1J06cctUZhc+TGAaeWdU400a/i785YxAssJZfVgqK+HC9DdHOhFhnzqCfNsPTkdl3+h/Wfl8Mt6HJEWtsF3hxvQPk7NJEgvr073FSg1Oy5kPbGrPO/LvUeMB7nz4SQN+NsO0kdsIrHmVGmogirsfEJmWso1xWrh28Wva21+Tfglw05w6Obt1hOjllQZiw7CvfaqHIx+0ECleic6lwpvT6d1BMkexh5jItYeWHblqXjXV5xXT1GZ9ElwDNRf5Q/hU0bdZKqucrTteiFrCtoVrjDgSdJiGWedBkNjzlh3Ku2xjsYwdzw/jdg5qFmRVFDBHvBTxKINhtv1t4OqP9oopUjSKlLhHqWj9sONACLvg19XRz3D8/k+idT1rrLP1h7hTZ9/nYhqloy1zRDBAphNeCT/K3ck92fB8GYuGaRK0gRHxBCiEcb0omg3VBEDDMp8B2t/A2x5tIjMp4T1scvsiZXCTtC1Qe2/DgSUgMhPemOpI8m7n1O1OeJMmRiepk9AribsJ4qygJZPXn1aTgK+Wqha+jL4P/dxX3FSgjiFKIUNGNxkR49XWD4vpt9/bCnhwfRu5TSSGyU+7CZ4cZt6IO7xwuecXfCecKurt/FVDSR17htZ/xEKbwnX7m0CVo2o/MakH201ea3j7hL8mJ7oucUM0RcCv69RdosKtDzHgf0PwXdAsFrPGCKIf3AhEKIzuVurRRavP3E2vaMiK7TPSYlGi2C0GRK7B0y52vjwuENkm9Z95KJYDEi4owRYzLjwt2IkLrXi9S4K+vB29PsrL5EbXsf40E1nBDp+rE2wUn6eWjUzu6amFYrTbBXFjpTBCgrPb2Wg11UpbnTuTgEnxNpasR969TjPF6DMOCzRwIr54NUrfqJJ57Ll9eVfaGj05xwYUAOZGSU0/aU1QMiUwV4Qzwa061h9Mu5rwWfnrqaL4ziQN8qKFciC4VMwh7wAeB1Vj99qcmieHwQ9xbbfmzVN3xE96HH1i6iiYaZuNHluhYA0HvS+SLXF7f8LB+pEncrsyN59rJZlHUP93uq9tGjphsozwy05XuGV+NRSvABapKADwGpe7X6vMRmFaJaOmVyyJUyVSk5S1BwNzXHvnGq6XaYRfOKep2Ei88CRkd5wkuU1TVVO66oUJ3RO/AkSNSw0pkATzHuDhGk8Pwj3vNKW0/p9zi9/kT5709zUYh+mGIQUI6Bwh2hkCwIKDPSdp3/ZskXyGcnvJ0U7L3BKxyGY3I74cPU2Xd+dQNvectFANoz4uGmtV3NKCrW/I9Roejw4I+IAJNBbM/4K+scD92/bMZUKuGzWiUjtGHF6IGJEo5TtBj5zg0eU2wuStALai8l5h4zuYYa31bGDzOYBc1BdoP7cx1B1Cn9jZfE6crIzRSlelGjGoWL9vraSv1AWnDUrUBQpUQEQs+iRD7temPqHGH89ony1bicH9EBy/WmVEBoHXu18ZsnYoO5uqysORtNL+usr708HNNco+cMb6UGzFlBhsOtkUMZwSDh21Smx7/rTkuUQyijk2S8evBLzR7MDgNKzx1zQ9O+CYDopMBHx/wIz8gceol36EHaqQEm3MCvH96BjSfFXZoZWY8FKHUALpnDrUqPBxpJaZbAgOJ8t1kcdejkOJi0jOwjbCU7Zm+YdnqyS9rGrKxJ4hdl52CkMj0kxdybPWe3DSa5vivWd9biZqHVRdwh+jqPVbN4PhyscSYJfxzo/xjdDBpIa9K0IWbz6MksELOhwbhlFRJoOnWJ3vukL7CBhcr+N4PKs+CjwvZ5t/nVaNW0dMeasJAbUBKQGIOY5U27FWIyeD8X8UTX55DYRwtqqDsz8m1fGN6pe4lE2FZMfmDG9wCxq5igb68DKhMfOA4tEKKgnZkgjQS+CfV6ARyRRgvhF3IjMGXUJqIXVJ2poDcdRMuWoKJw9X7gWSC+REr0oTtovlVmV4PXlsilD13oyYkw88I4mvmAbTtpJYWjg5pUyfw8Q3UhKP+rVsK/eaqMZ0VwqUMijFPvmJBsxqLR43zYaDXH5dXW6ifOP6xPnxffz0NRvV9KCcFPIm+gbW5ZcZjEKHwsjSlXOyG1A5QHiXVC8rmMusbfg8ddNfVqAy39qJb2QNi0e3OeECpy1v+ytqc1Pgtt9+LEgglvAMBYTAXvpNJkP13S2vhiaaV80YXCF1GcjdKFkO3aAgb5WQ7Bsui4VtH7Fo7Gdj0aDUEYng5In2VlJ9hCJvY3wIqxbcxkaH+lp0ZK3LIPnPFsCilhuSrsNVTD2k83x/fCINeujkV4QyD6d/UtPs8JBXNtM+J0Ef66pJCqJLiE4hf0gN/fkx5qnhXwcGxEMajvU3U5xOQc24l1FA8IiJtnNj1tRR/ahtspHAcQks8zsFFFAuxUO4/kMH8ZFo6N6vID4N1Qq1VnhLJuZmEfcgV6ASvlNoO1pliNbv2I2XXxe5hFvv72Ai2PfqClVyQqyYHgkbig0JIfhBked1s2lK2VxfZIguBttfMUPJrZ/2rYWdxg6Ttp0DFnOfXd0jb514rBQr27zDBgmYi2eoLeLHBijQXS/DkajWwzva6+jdHul0a5+8cKHn2LHWUpeRvpkSo/FmOTMWeoOcCu5ExxNHMol11ueXCozdkm5sE24LWChJgMnSNf6cSkx5U+bytoKDYgd+/zYLSYmB5uewIhdG4jNwT1RCv3pw3Md0kDs1GVq2/UZTWFtB3IiPnqNBMHiuUAgu9Aoje3vpXdF6KB0g1+PWZJEVCvadgsC0h02uQ8Y3dRIUbtRhgUq+y3yw31/oNjH2H8ZcTKrCFN6gUaOU1M3X8IwkWLx/HLuIJb+ILuA8HL66VkzBVP6Wyz2DWCzIPnzggLBchvuS2v3obm2OlIM7iN3mwifhn1rHTfcNx+1JOyVY7xb6Z98x3+rxSMawZKunard9qnHF0KgfN+jOA5dCKyRMjW6a3We1A1Ra4l4c8zgQq7j0IX/2Y64QMFp2uvlf2S0OnBvenGuGsbWD9suP2bp56Okfyr79uE0aa3XtmVceJdKC8AGs1ry4+Xh6q7Dx/Nwz7MA37bAr4sDirRZeuZTij7inRlmyEqtJXf1DBuG8rtaIdWHI26Lazw5yAUgAZUmYINwy2kPGWC50Jdz3OyhFmIGzV0wfVe+cENmb5WB+ZBY3/CBzDweY4KNHppqL8kialiEVWLYuOah4mWf7/kcROidQxaCKQhEQi2gzQSo3AoqGvaoUQjbcjCe8qOSF0T5a9xV4HtKS3WJpXB4d1c8FeZoOdIiVH3EMWAh6NkdMynLXbNZgUFyJI+fT0TYDsYh/cJ/x64fLeD3ZGm5FIIR40CQoJfyNH1l5mcpY9CYws6/y/vY3TxU2d8moc/BVrrcIJnrbqA+33+qY/xXmp7MwRdEhxLeEdEf/yLmZ6UB7IoOA42oktG7C4ONjw9wCU9Ac09+a/0VzOvdKBwE6N0p6Fj54uNPpb0RCxGRik9PLCpVhrtpG3dHDVkWXd6NtnlD6ouQpBK8aMu4P1yr/2ND9RljqR+BhwMpaBFUr3MBZKSb4bNLqOUeSA5xnoluH+DTSuG92TvulK5/ctNY3owZmWV7xHu7XElV+pxJq0UapUcTwk1HQQqoaatEAhSuOtcgcYFFGshG3MU4QkV8bquSjCZGpXd/7cLaec8sXGJVz6iofiGD8a/gG9ZxEMg5jqtTQr6nxA4fVUHubf/dHETSSdos7Pa02pU2eodg+uHwX5AeroQgG2QbfTm0ZiH1E5rLqz+aKKtzfD9ftTnA+V5xCMbzk+2+gdGYvm9Ig+psWxA7bf6QpNgR2P4c86JM6RtZcJFr87wNogEs886KAboj68amsB805o1lBY/QEeeKrdg/FDWfkwriLEZwys7fkrmeaFY6OkidCHQGQ1VeCOOgBMBRsULFaoZ3sA/NkSuhdEV3PpbSqhhHzjjlZAmuq7r/9T5o05Q36+oPlEdgpsAs6azl+AUeH/4xcDCoYzFUrwXjg5fMJW30+zOErXMYa+dlZx9Rt5eFYY2uHu29SZrcHTTvzNx80SKRkkz+w0Dvs6uDhAhmyS/oW5n/Rf+Ku6IZEFLBaYtJv+g2ym9yhydAfi+d6S5KSGwB9a8BJxLLdCx9MyT7t7cUZjR798/0se5ML/oRrcUyoxx/glZWOhjLHFb7k4C+xF+SCfw4cVPRMbJBDzqpv+pRPeoJSPm31EDltepEy3gBQaXbQvM9RybwsFA8HdYrvFHIGaeAs6Dg2ffB2ap/NBmUzqj/dLvo7NsvkRcnikj5bo0lFG44DD+3vdlsrLJNG72Z2n8Yu/SzzG4IRhUAl1RnlO9Esv+38bLGuD2sY/Fcn5SfC6yScvnsfcEmaIkO5YHaiXykMbHdiMQxiEdN0Oby+S9c/3C7EEQIvPS/6R1n7Z25cAAj3cDwSoFUOb49owD25+MJa7cbY7pHcaA4EiRh6g6oGdENFfWfb2FIwa1Hy9fQJVlCqL9fpM729iWY4UACJjk1eLaOhXOOW/yePZakub0cryzNwp8XYhgzzy6gaZAGeez6ykvGiz+nqyTCSb265zHoYMtV1Aa12DhXiKcW54PulLbWBM5iRWSPHGQqipuk8/bWGfJ4qPzSa/xQ/CKFBY5LaQj6wwujomJmjHmpSt7pJ/OU8ZVC+uc3zLRxZ1uPghCIVvxSL2w9p5MxFiE72v1PwRzSw4tRs38I0wHaRtRksx0IDEr5kqoLZb6M4qwk7c72RSNy9IrUETw37kxNp/1XCTqHVjY+hd8mxxhdVLa7ZYpI3PVrvTwKSzsmtEf1OYnCIuRZJiITsoktrW6znLKFN2t2FRtRLoJGXt2Tg100KzG6lYp5C9ygI3w82CO32DYgwXOW49mVbSsFfimzasOn7F9GuaWc0aUwMN2v4vUE1+mndsWTeGzyPNCftVGsvhKlVpbxuonL3tFrUtqTRoNNpZqojxDHCSoNi/wxwK6TZgHg9NXMT8nlUZnXxyJkotp7bBkfqLk3lZEUrVLWdJ6nozcL9cPm4F/8qSWcauHgrPfqfN5OguzQ9wa6cYoXj0ngLrxg5maiIV8CV0hRAxmtmfhVFxUoYxTGqnO4Uh9G207lhqY27sNyul02fj5zP0cNreRH5cKyNyPTM1b8YH2fAUgcq/2CKkpP02kkTabxEEoc2XT7BoMuv6AU/8tsD8BNiZNWwSQL8oYfMoLz6SfyALbvrb+Zf8vMCqtWTEVX/7qNf6FvY+jAd30nIPzGL6WKENRbaR2uWgtdj0JjxjJyj8MUgM0UOOnuryDy3G5GTYoRKkMQf65nxCka4rZ7V/to7QNa4W0pyazY22ESMfOdML1JGmQHymlhZFL98PEK3147sTCpSvb441Iy2t/vMn7EU9yXoiuwr7vNHfzKXLuAnU+3+JVBUkdzLKmtsFmD4/1jKGO8w7RlpyW70kXyvO5Gp1vUeH+BtJ5idgqrpkk1BPopfr5YLcDi1DlevEp/t7P9tbvkqTVrFMznmdDsLnxjplV6fiVgI7kczZNtHSTo/2Cffb6OXldPYxIjFX6zgBHjqxt5fAkZDz9tXSghWZDX4v3VWP8vNP1ZrlrmkdIJhBnB3RZGfi+ibYR51iOuphSTQe/DcSxHcHYooZj5VeFG0Yan+/rmMhYHQn+ATyHMFWgfq91m7CH2XeLSjd4wCQBMmtYJbEfY2xLOp2VEz/FWJxqqFoCLhpAmeHr05NzADO85ltYarB+rAEvWlTIpXoT6zlESlPpd7zrEpHTeC0qv89pepbz2DtB9n7gVOKJ6yklHcC4YockJ22rfbTvWlNP53BhE7nOsqkqomDGwd92ulYljcguYcB7tItFXKJQyByYtth8zZ+/SGlJIGX9E2+kjOZ5vYLTL0zVvBMUs0mCFoNpfJai6TQJVXgWHvUC+9RroYudFuL/hLPjBmV65wohMzwyn4FpRQmvceAYGoegLLsyaeUUPIb9xfYGFxxckZ/hEb0w7fJc4QCUWOG+8bJzjSgfWeUCaUtLZu8F7BA4HoxrCOf+kNa1oH8iH0cIRshGpGM6/O8kOJyzc2kyw21Der+ve2O/QWazqbR+crpHRI/JPahNMq+NllGGUB+F8ytGBVrbBIsgulCHikMPO40dLBprJwH2gL6fqT+2GiMaJZvjWg2rax2dgJJDILT8uPESDgIK+i0sQIcaG78cWYaOO5LwxMwOM04+oRHS2GyIrVaHb2gwP4lfdgezFrhLQMoFL94/25LwmplFVS9h61bLN9VyeFXqiMSeuE7kCeNqvaKDYNMcTkL2q2RCfoJWDt8fpCNI7PASLee6PiQHNPMrr0Z+KDQzTTssqoO2PGQpMf2PSZbIc3d5mO2UpjPzq5cQmK1TWsHiJ7jBE92rqh7ePIInVyZ6rONurIbePsTZow0wUX0XzePz4XDcHUeRb4x5ZtpySgnzJUzUmuMqR1IuqG4TBa+Ybbo3+AXy47eur+w34Bw7ZZUPvdceFaVUCNV35y257e20gyLWdZZVYST7E43q7UquPCRnw5pH5slMjgYHp/x9YE6nUOcCOO1qs9Hdbb5wCLusZ+v2yRuo7kPbaiVohg07dbT2v98aiuspC8Q4g44Q5nfuZV7tN7oRQaYbMKltggBFMfmq/POhSH0i/6o2xfpffv/5Kjsox6z4QPl8cCNeorV7uHlB1pQfk1by4B0PPVWAV+7QPJM9knVjejpAjeAPIODNAhoTeLA7/90lC4KWDpQK7frl9UACFOee3kjhXTeeFzDnnEpaRBzc2STKxFLHQT/Q+ORn4vbElxBsX0alhMSD9bmWRtRHUEigWp0LKLNPbOpV/nnR+C1IZuxzdb3nIqA5sNUb7nb4P5WRwd6XI6rvDEGnWblPJ9P7Z+2CLgeWp1xExYgLLF/UV9o1GSpNcDmFqn/AU8xpX8+5CZ2rUvHJP+oWn8La5AJNw/Yo4yvFX+Z18iCbV/MMK+KXUoLOgrGz08TOo7wP9unZzz7EGDEqt7DinaeAXLhhHlt8ue6fdklNkaMizHOIPDgxFbrPPjIQJFWUEgv6L1yvuCjuNoTyq2Gm/jM/1geRTIiw0iveM+37W2Dn9p7KlTqtOPL31cwLFj6/S1U8JSfX34iu2mskRJFdyb999eUDep2NIQwDhDIGt50KbIT3V4BPorg42Z24x6EzhBKIb5UHkmTkxMo8gwhrCh1j0DfBVTEP2Br7JTam1ao8ecxjdvjHyUIy4rL+kCpJ9K7pxN6yHeBRp/iK2iFTA6jFp4UvvuOzpmT7YGXt4MpoANAKa8Uua20w/Q6nPtaNJj3HIBNF8njaijQYuKKa3KyoTl3P30RmCrwrTmb2u6exSwRcjjHXqxH5FCVvFHtJpJvpfUN33YEbkLwoX3CkHW7ClgtUmno6Z8oHFIqLlZmo3L8E0VA8g5qtrV8RTLI6UvLvCMbUImrINBj5OZv1ZF455UsqlDJJzOMKrcloQHKx72Eg/ttHFB0hHEv207EZGQCg6P8aAZ27wQ9DK8t8JADM3Vx9mdFuypZPP8DuFRykCvs98C80QKWsF8WcTg5ZSO4/6PuJ092RZ/NGOLZ8w/qXVHLfByJLFkzW4EkMd6qyx+9uzVmGeYSV7wgO4kWQE/eM2iaxiO/4ga6ghmqZWdrrxkYjR6n+f+P4n9qPfDwhmdeRzK44DhXB2m3RCMNrWe0nsOzxuffDOtQPGTQVj+sZQdk427oAWAh3yGlOk+j2wAFM953s6ioV1nhWlPWj2oijev0xnY9kfA9FZTPhfLI8e4P+RQJEAxKdpi7DX42Mp43SghJhxB6dTsI6EtPHPIUjFLnXNyNEKOOdEXzfnZchTvBoC7gjrswEZyCVV4+6ru2pvZuQD1nGB0UXYuMaCEnvah2DBuowL4/yMb8APsozzYSiH7L1MaRE9lHEFxXvYZah617wcDMSfDmipgZKTTubp88eA9KTKCqCv4contxxSGGvEnlLPdr4NVNS91AEh6v5GjMM7hreqfoMdhPScwaBr/2KMU/d1rCwbVDper5uuHg7S+w8XXSUkyBelziznKAUiPApPEE5mGSswnaLeF31UMTDe3ejASUlBa7RdA5D7PwTXBkvHMOsW7w4+Fd3I56coCX95UU574fAq8RC/ff7QIIQB5GulB2jsdYxQjEbZfESi/n/16dXs5tKpBkecy/PU1emn4Ga5gbns0StvboDZLnlSuKR1KY+994EPXJ9STve2GOMGUi6gbTLhh1zjdRrdx+6eZixWA9j+j0qTK6LUlva3VfG0bXyJH6+GeipUVQSNvfkFSV6kH0/EGFmI//V/zq4Y+1qlGU/uG/vicEPlYUAsOAhXM+gQKahk6t7g27Yo5B18H9U/b2C096g2gXxr5PbUgSp6XudM5OmJ6OR/yEnSGHMRUm07LWDVy6dvFTsFNddeA0zF8oPs062kMX42A/z1wyCs7VuBGyBs2r+rY6S6djIJ96FCCYFg8n4AmiqPfQLFnk7GTNiPcOUEojNAiRMoYPKpM8Wuywu56SbPrC7Ia4qJMJ5Q8btQTOZCBPDrVwLs9u+Yq8/U++3DTPvlfTIX+nYIuAOfHl3YB1Ka2GSkb1w+5SSjfLjDLNpX8aaAGR64xNxvzMybu6+ZXHzy3+9VssweG+4NH/1dwK/+S4/2gjs0tRXkzlUfzFxZ2Tn6MltJYXyZN24fLG5076LeyJjKdw3Bt677JutrQQYty7jYfWNv6sa/uumk/vFBjaRZdiBMqAglVK8mXjiHXCdxhnXvPFVWNHCqUWMAjHTN7HjLYpnKEGmNy+v6QFGP3XAvaFoAekO7/Ma4zVjDtiNlwal56ItAmOIu9HvARRsqBdLjC+QcG8KeRyoKbTrE/60VtH1P351VgxwvA38nVSoAdRa6Q/nDxtdx3JP+/y5mcftxD7mHp/YUIHpBP/nUa2NHqowhHnQQp11bMaN286PK2xl4t8NehhncfSvDHajRM2PwvMIrn3/63VL8C3Tbouv3KEWbgSHzuCJcAC4Q0y14VDaWsRfBH09AWZYwdFj5KPx3AzNzFxYVyNYb3Sa7O25Zon5iCo58yvG2RP80TggBk6onz9HDx/DLRsXCCG4oZVHoOdxgYnAwSkzCfx6MlFBy2+Re2PjVZqN1x7l/dEEJOIFnkI2xYognE4ewRiu6gpda/3MOZuzVFtzBjDpWaw3J4ztPG/fjsXDHfqobWEgciGOI92ElICgOMdYIMGwuyMWV+nsjp19a5H1spt4HTCv+ctMK4v49XKq2yW251AsMfmarVbhPcuu40Krrl6pfMifuVHRx8GbU8C4Rl4JRTEM+ltQqq7/nRLyKlIVf5ABqGgjYKdmQcRzXC5UCO2ikz2WlbQXRkvLyr5OdZOlm6csQZfPPD3hCroi1SvG2RplmpsFAIhQN0TfQu4gSQWE350+nC83HmFIl1rWuF30yqPd82lTRYDNk3moF5dt3hUQpIIcrGkDUNFA72xwmah3ZoMACWK7kA/ob8L/aN7wy/Z/vnxOy63OG739HXvkjhjeqLRnh3Kykf0m1xOXzU1b75v6Szk4C6vFQgBBYhwIzn1Jm2rwn/t/OfudXJwDD3cdJTkSUvcAAA==">
+</head>
+<body>
+<nav class="rail" aria-label="Xgo Backup Planner sections">
+  <button type="button" data-xgo-target="top" title="Top" aria-label="Scroll to top">⌂</button>
+  <button type="button" data-xgo-target="overview" title="Overview" aria-label="Go to section: Overview">▦</button>
+  <button type="button" data-xgo-target="items" title="Your items" aria-label="Go to section: Your items">◉</button>
+  <button type="button" data-xgo-target="checklist" title="3-2-1 checklist" aria-label="Go to section: 3-2-1 checklist">☰</button>
+  <button type="button" data-xgo-target="calculator" title="Storage calculator" aria-label="Go to section: Storage calculator">▤</button>
+  <button type="button" data-xgo-target="schedule" title="Schedule" aria-label="Go to section: Schedule">◷</button>
+  <button type="button" data-xgo-target="restore" title="Test your restore" aria-label="Go to section: Test your restore">✦</button>
+  <button type="button" data-xgo-target="summary" title="Plan summary and data" aria-label="Go to section: Plan summary and data">⬣</button>
+  <button type="button" data-xgo-target="help" title="Help, limits and privacy" aria-label="Go to help, limits and privacy">?</button>
+</nav>
+<div class="wrap" id="top">
+<header><img class="xgo-watermark" src="data:image/webp;base64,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" aria-hidden="true" alt="" title="AI-generated illustration">
+  <div class="logo">XGO <span>BACKUP PLANNER</span></div>
+  <p class="tag">Plan a 3-2-1 backup for your files, photos and projects — on paper, before you plug anything in.</p>
+  <span class="badge">v1000.0 · Suggested price US$19</span>
+  <div class="warn" style="text-align:left"><strong>Honest limits:</strong> this is a local checklist/planner only. It does <strong>not</strong> back up, copy, sync or scan anything, and there is no cloud. You do the backups yourself, with your own drives or services. Sizes and totals are estimates only.</div>
+</header>
+<main>
+
+<section class="card" id="overview">
+  <h2>▦ Overview</h2>
+  <p>The 3-2-1 rule: keep <strong>3 copies</strong> of anything you can't replace, on <strong>2 different media types</strong>, with <strong>1 copy offsite</strong> (away from home). List what matters, tick the checklist as you set each copy up yourself, and test that a restore actually works.</p>
+  <div class="row" style="margin-top:12px">
+    <div class="stat"><b id="statItems">0</b><span class="muted">items listed</span></div>
+    <div class="stat"><b id="statSize">0 GB</b><span class="muted">total size (estimate)</span></div>
+    <div class="stat"><b id="statCopies">3</b><span class="muted">copies planned</span></div>
+    <div class="stat"><b id="statProgress">0%</b><span class="muted">checklist progress</span></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="progressBar"></i></div>
+  <p class="muted" id="progressText">Progress counts the 3-2-1 checklist plus the test-restore checklist (10 ticks in total).</p>
+  <div id="catTotals"></div>
+</section>
+
+<section class="card" id="items">
+  <h2>◉ Your items</h2>
+  <p>Add the things you would hate to lose. Sizes are your best guess in GB — estimates only, this planner never looks at your files.</p>
+  <label for="itemName">Name (e.g. Family photos, Tax records, Xgo projects)</label>
+  <input type="text" id="itemName" maxlength="80" placeholder="What is it?">
+  <div class="row">
+    <div>
+      <label for="itemCat">Category</label>
+      <select id="itemCat">
+        <option value="files">Files</option>
+        <option value="photos">Photos</option>
+        <option value="projects">Projects</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div>
+      <label for="itemSize">Size (GB, estimate)</label>
+      <input type="number" id="itemSize" min="0" step="0.1" placeholder="e.g. 25">
+    </div>
+    <div>
+      <label for="itemImp">Importance</label>
+      <select id="itemImp">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+        <option value="critical">Critical — can't replace</option>
+      </select>
+    </div>
+  </div>
+  <button type="button" class="btn" id="addBtn">Add item</button>
+  <button type="button" class="btn ghost" id="exampleBtn">Load example plan</button>
+  <p class="status" id="itemStatus" role="status"></p>
+  <div id="itemList"></div>
+  <p class="muted" id="itemEmpty">Nothing listed yet. Add your first item above, or load the example plan to see how it works.</p>
+</section>
+
+<section class="card" id="checklist">
+  <h2>☰ 3-2-1 checklist</h2>
+  <p>Tick each line only when you have actually set that copy up yourself. This planner cannot check for you — it does not scan anything.</p>
+  <div id="checkList"></div>
+  <p class="muted" id="checkScore">0 / 5 done</p>
+  <button type="button" class="btn ghost" id="untickBtn">Untick all checklists</button>
+</section>
+
+<section class="card" id="calculator">
+  <h2>▤ Storage calculator</h2>
+  <p>How much storage does your plan need? Estimates only — real sizes depend on your files, compression and how much history you keep.</p>
+  <div class="row">
+    <div>
+      <label for="copiesInput">Copies to keep (1–5, 3-2-1 says 3)</label>
+      <input type="number" id="copiesInput" min="1" max="5" step="1" value="3">
+    </div>
+    <div>
+      <label for="headroomInput">Spare headroom % (room to grow)</label>
+      <input type="number" id="headroomInput" min="0" max="200" step="5" value="20">
+    </div>
+  </div>
+  <table>
+    <tr><th>Estimate</th><th>Size</th></tr>
+    <tr><td>Your items, one copy</td><td id="calcOne">0 GB</td></tr>
+    <tr><td>Each extra copy</td><td id="calcExtra">0 GB</td></tr>
+    <tr><td>All copies together</td><td id="calcAll">0 GB</td></tr>
+    <tr><td>With headroom</td><td id="calcHead">0 GB</td></tr>
+    <tr><td>Suggested single drive size (per copy)</td><td id="calcDrive">—</td></tr>
+  </table>
+  <p class="muted">Drive sizes are rounded up to common sizes. 1 TB is treated as 1000 GB here, the way drive makers label them. A backup drive should be bigger than the data, never exactly full.</p>
+</section>
+
+<section class="card" id="schedule">
+  <h2>◷ Schedule</h2>
+  <p>How often will you run your backup yourself? Pick one — then put it in your own calendar, because this planner sends no reminders and runs nothing in the background.</p>
+  <div>
+    <button type="button" class="btn pick" data-schedule="daily">Daily</button>
+    <button type="button" class="btn pick" data-schedule="weekly">Weekly</button>
+    <button type="button" class="btn pick" data-schedule="monthly">Monthly</button>
+  </div>
+  <p class="status" id="scheduleText" role="status"></p>
+  <ul>
+    <li><strong>Daily</strong> — good for work in progress you change every day.</li>
+    <li><strong>Weekly</strong> — a solid default for photos and documents.</li>
+    <li><strong>Monthly</strong> — only for archives that rarely change; you could lose a month of new files.</li>
+  </ul>
+</section>
+
+<section class="card" id="restore">
+  <h2>✦ Test your restore</h2>
+  <p>A backup you have never restored is a hope, not a backup. Every few months, prove one file comes back:</p>
+  <div id="restoreList"></div>
+  <p class="muted" id="restoreScore">0 / 5 done</p>
+  <label for="lastTested">Date you last tested a restore</label>
+  <input type="date" id="lastTested">
+  <p class="muted" id="lastTestedText">No test date recorded yet.</p>
+</section>
+
+<section class="card" id="summary">
+  <h2>⬣ Plan summary &amp; your data</h2>
+  <p>Your whole plan in plain text — copy it into your notes or print this page.</p>
+  <textarea id="summaryText" readonly aria-label="Copyable plan summary"></textarea>
+  <button type="button" class="btn" id="copyBtn">Copy summary</button>
+  <button type="button" class="btn ghost" id="printBtn">Print plan</button>
+  <p class="status" id="copyStatus" role="status"></p>
+  <h3>Export / import (JSON)</h3>
+  <p class="muted">Export puts your plan as JSON in the box below (and downloads a file where the browser allows). To import, paste JSON into the box and tap Import. Nothing leaves this device either way.</p>
+  <textarea id="jsonText" aria-label="Export and import JSON"></textarea>
+  <button type="button" class="btn" id="exportBtn">Export JSON</button>
+  <button type="button" class="btn ghost" id="importBtn">Import JSON</button>
+  <p class="status" id="jsonStatus" role="status"></p>
+  <h3>Start over</h3>
+  <button type="button" class="btn danger" id="resetBtn">Delete everything / reset</button>
+  <p class="muted">Deletes your items, ticks and settings from this browser only. Export first if you want to keep a copy.</p>
+</section>
+
+<section class="card" id="xgo-help">
+  <h2>? Help, honest limits &amp; privacy</h2>
+  <h3>How to use</h3>
+  <ol>
+    <li>List your files, photos and projects with rough sizes.</li>
+    <li>Use the calculator to see how much storage 3 copies need.</li>
+    <li>Set the copies up yourself (your drives, your services), ticking the 3-2-1 checklist as you go.</li>
+    <li>Pick a schedule, put it in your own calendar, and test a restore every few months.</li>
+  </ol>
+  <h3>Honest limits</h3>
+  <ul>
+    <li>Planner/checklist only: it does not back up, copy, sync, scan or verify anything.</li>
+    <li>No cloud, no account, no reminders, nothing runs in the background.</li>
+    <li>All sizes, totals and drive suggestions are estimates only.</li>
+    <li>Ticking a box does not make a backup exist — only you copying your files does.</li>
+  </ul>
+  <div class="privacy-note"><strong>Local/offline-first privacy:</strong> no network calls, no external scripts or links, and your data stays on this device in your browser's localStorage. Clearing your browser data deletes your plan — export the JSON if it matters.</div>
+  <p class="muted">© 2026 Joel Garland / Xgo — All Rights Reserved. Suggested price US$19. Original Xgo work.</p>
+<figure class="xgo-diagram" aria-label="How Backup Planner works diagram"><h3>💾 How it works — picture guide</h3><svg viewBox="0 0 640 170" role="img" aria-label="Step flow: List files then Plan 3-2-1 copies then Pick schedule then Test restore"><title>Backup Planner step flow</title><text x="320" y="30" text-anchor="middle" fill="#bae6fd" font-size="17" font-weight="bold">Backup Planner: 4 easy steps</text><g><rect x="10" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="80" cy="82" r="17" fill="#7c3aed"/><text x="80" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">1</text><text x="80" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">List files</text></g><text x="160" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="170" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="240" cy="82" r="17" fill="#7c3aed"/><text x="240" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">2</text><text x="240" y="116" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Plan 3-2-1</text><text x="240" y="134" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">copies</text></g><text x="320" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="330" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="400" cy="82" r="17" fill="#7c3aed"/><text x="400" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">3</text><text x="400" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Pick schedule</text></g><text x="480" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="490" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="560" cy="82" r="17" fill="#7c3aed"/><text x="560" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">4</text><text x="560" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Test restore</text></g></svg><figcaption>Follow steps 1 to 4 in order. Planner only — it does not back up anything itself.</figcaption></figure>
+</section>
+
+</main>
+<footer>Xgo Backup Planner v1000.0 · © 2026 Joel Garland / Xgo — All Rights Reserved · Planner only — you do the backups yourself.</footer>
+</div>
+<script>
+"use strict";
+var KEY = "xgo-backup-planner-v1000";
+var CHECKS = [
+  {id:"copy1", label:"Copy 1 — the original, on the device you use every day"},
+  {id:"copy2", label:"Copy 2 — a backup on a separate drive or device, made by you"},
+  {id:"copy3", label:"Copy 3 — a second backup, kept apart from copy 2"},
+  {id:"media", label:"2 media types — e.g. internal drive + external USB drive (two folders on one drive does not count)"},
+  {id:"offsite", label:"1 offsite — one copy away from home (trusted family, a safe, or a cloud service you choose and run yourself)"}
+];
+var RESTORE = [
+  {id:"pick", label:"Pick one file or photo at random from a backup copy"},
+  {id:"restore", label:"Copy it back yourself into a test folder (not over the original)"},
+  {id:"open", label:"Open it and check the contents are really there"},
+  {id:"version", label:"Check it is the version and date you expected"},
+  {id:"note", label:"Note the date and result below, and set your next test in your own calendar"}
+];
+var SCHEDULES = {daily:{label:"Daily", perYear:365}, weekly:{label:"Weekly", perYear:52}, monthly:{label:"Monthly", perYear:12}};
+var DRIVE_SIZES = [250,500,1000,2000,4000,5000,8000,10000,12000,16000,20000,24000];
+var state = fresh();
+function fresh(){ return {items:[], checks:{}, restore:{}, schedule:"weekly", copies:3, headroom:20, lastTested:""}; }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmtGB(gb){
+  gb = Math.max(0, Number(gb) || 0);
+  if (gb >= 1000) return (Math.round(gb/10)/100) + " TB (" + Math.round(gb) + " GB)";
+  return (Math.round(gb*10)/10) + " GB";
+}
+function totalGB(items){ return items.reduce(function(a,it){ return a + (Number(it.sizeGB)||0); }, 0); }
+function calcStorage(oneCopyGB, copies, headroomPct){
+  copies = Math.min(5, Math.max(1, Math.round(Number(copies)||1)));
+  headroomPct = Math.min(200, Math.max(0, Number(headroomPct)||0));
+  var one = Math.max(0, Number(oneCopyGB)||0);
+  var all = one * copies;
+  var withHead = all * (1 + headroomPct/100);
+  var perCopyWithHead = one * (1 + headroomPct/100);
+  var drive = null;
+  for (var i=0;i<DRIVE_SIZES.length;i++){ if (DRIVE_SIZES[i] >= perCopyWithHead){ drive = DRIVE_SIZES[i]; break; } }
+  return {one:one, extra:one, all:all, withHeadroom:withHead, perCopyWithHeadroom:perCopyWithHead, driveGB:drive, copies:copies, headroomPct:headroomPct};
+}
+function ticked(map, list){ return list.filter(function(c){ return !!map[c.id]; }).length; }
+function progressPct(s){
+  var done = ticked(s.checks, CHECKS) + ticked(s.restore, RESTORE);
+  var total = CHECKS.length + RESTORE.length;
+  return total ? Math.round(done/total*100) : 0;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    var p = JSON.parse(raw);
+    if (p && Array.isArray(p.items)) state = Object.assign(fresh(), p);
+  }catch(e){}
+}
+function summaryText(){
+  var c = calcStorage(totalGB(state.items), state.copies, state.headroom);
+  var lines = ["Xgo Backup Planner — my 3-2-1 plan (v1000.0)", ""];
+  lines.push("Items (" + state.items.length + ", about " + fmtGB(c.one) + " per copy, estimate):");
+  if (!state.items.length) lines.push("- (nothing listed yet)");
+  state.items.forEach(function(it){ lines.push("- " + it.name + " [" + it.category + ", " + it.importance + "] ~" + fmtGB(it.sizeGB)); });
+  lines.push("", "Storage estimate: " + c.copies + " copies = " + fmtGB(c.all) + ", with " + c.headroomPct + "% headroom = " + fmtGB(c.withHeadroom) + ".");
+  lines.push("Suggested drive per copy: " + (c.driveGB ? fmtGB(c.driveGB) : "bigger than 24 TB — split the plan up") + ".");
+  lines.push("Schedule: " + SCHEDULES[state.schedule].label + " (about " + SCHEDULES[state.schedule].perYear + " runs a year, run by me).");
+  lines.push("", "3-2-1 checklist (" + ticked(state.checks, CHECKS) + "/" + CHECKS.length + "):");
+  CHECKS.forEach(function(ch){ lines.push((state.checks[ch.id] ? "[x] " : "[ ] ") + ch.label); });
+  lines.push("", "Test-restore checklist (" + ticked(state.restore, RESTORE) + "/" + RESTORE.length + "):");
+  RESTORE.forEach(function(ch){ lines.push((state.restore[ch.id] ? "[x] " : "[ ] ") + ch.label); });
+  lines.push("Last restore test: " + (state.lastTested || "not recorded"));
+  lines.push("Progress: " + progressPct(state) + "%");
+  lines.push("", "Planner only: Xgo Backup Planner does not back up, copy, sync or scan anything. I do the backups myself. Estimates only.");
+  return lines.join("\n");
+}
+function renderChecks(el, list, map, kind){
+  el.innerHTML = list.map(function(ch){
+    return '<label class="check' + (map[ch.id] ? " done" : "") + '"><input type="checkbox" data-kind="' + kind + '" data-id="' + ch.id + '"' + (map[ch.id] ? " checked" : "") + '><span>' + esc(ch.label) + "</span></label>";
+  }).join("");
+  el.querySelectorAll("input[type=checkbox]").forEach(function(box){
+    box.addEventListener("change", function(){
+      state[kind][box.getAttribute("data-id")] = box.checked;
+      save(); render();
+    });
+  });
+}
+function render(){
+  var one = totalGB(state.items);
+  var c = calcStorage(one, state.copies, state.headroom);
+  var pct = progressPct(state);
+  $("statItems").textContent = state.items.length;
+  $("statSize").textContent = fmtGB(one);
+  $("statCopies").textContent = c.copies;
+  $("statProgress").textContent = pct + "%";
+  $("progressBar").style.width = pct + "%";
+  var cats = {};
+  state.items.forEach(function(it){ cats[it.category] = (cats[it.category]||0) + (Number(it.sizeGB)||0); });
+  var catNames = Object.keys(cats);
+  $("catTotals").innerHTML = catNames.length ? "<h3>By category (estimate)</h3><table><tr><th>Category</th><th>Size</th></tr>" +
+    catNames.map(function(k){ return "<tr><td>" + esc(k) + "</td><td>" + fmtGB(cats[k]) + "</td></tr>"; }).join("") + "</table>" : "";
+  $("itemEmpty").style.display = state.items.length ? "none" : "block";
+  $("itemList").innerHTML = state.items.map(function(it, i){
+    return '<div class="item"><div class="meta"><strong>' + esc(it.name) + '</strong><br><span class="pill">' + esc(it.category) + '</span><span class="pill ' + esc(it.importance) + '">' + esc(it.importance) + '</span><span class="muted">~' + fmtGB(it.sizeGB) + '</span></div>' +
+      '<button type="button" class="btn ghost del" data-del="' + i + '" aria-label="Delete item: ' + esc(it.name) + '">Delete</button></div>';
+  }).join("");
+  $("itemList").querySelectorAll("[data-del]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var removed = state.items.splice(Number(btn.getAttribute("data-del")), 1)[0];
+      save(); render();
+      $("itemStatus").textContent = "Deleted: " + (removed ? removed.name : "item") + ". (Planner list only — no files were touched.)";
+    });
+  });
+  renderChecks($("checkList"), CHECKS, state.checks, "checks");
+  renderChecks($("restoreList"), RESTORE, state.restore, "restore");
+  $("checkScore").textContent = ticked(state.checks, CHECKS) + " / " + CHECKS.length + " done";
+  $("restoreScore").textContent = ticked(state.restore, RESTORE) + " / " + RESTORE.length + " done";
+  $("copiesInput").value = c.copies;
+  $("headroomInput").value = c.headroomPct;
+  $("calcOne").textContent = fmtGB(c.one);
+  $("calcExtra").textContent = fmtGB(c.extra);
+  $("calcAll").textContent = fmtGB(c.all);
+  $("calcHead").textContent = fmtGB(c.withHeadroom);
+  $("calcDrive").textContent = c.one === 0 ? "— (add an item first)" : (c.driveGB ? fmtGB(c.driveGB) : "Over 24 TB — split the plan");
+  document.querySelectorAll("[data-schedule]").forEach(function(b){
+    var on = b.getAttribute("data-schedule") === state.schedule;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $("scheduleText").textContent = "Your plan: back up " + state.schedule + " — about " + SCHEDULES[state.schedule].perYear + " runs a year, run by you. Add it to your own calendar; this planner sends no reminders.";
+  $("lastTested").value = state.lastTested || "";
+  $("lastTestedText").textContent = state.lastTested ? "Last restore test recorded: " + state.lastTested + ". Aim to re-test every few months." : "No test date recorded yet.";
+  $("summaryText").value = summaryText();
+}
+$("addBtn").addEventListener("click", function(){
+  var name = $("itemName").value.trim();
+  var size = parseFloat($("itemSize").value);
+  if (!name){ $("itemStatus").innerHTML = '<span class="err">Give the item a name first.</span>'; return; }
+  if (isNaN(size) || size < 0){ $("itemStatus").innerHTML = '<span class="err">Size must be 0 GB or more (your best estimate).</span>'; return; }
+  state.items.push({name:name, category:$("itemCat").value, sizeGB:size, importance:$("itemImp").value});
+  $("itemName").value = ""; $("itemSize").value = "";
+  save(); render();
+  $("itemStatus").textContent = "Added: " + name + ".";
+});
+$("exampleBtn").addEventListener("click", function(){
+  state.items = [
+    {name:"Family photos (example)", category:"photos", sizeGB:120, importance:"critical"},
+    {name:"Documents and tax records (example)", category:"files", sizeGB:8, importance:"high"},
+    {name:"Projects folder (example)", category:"projects", sizeGB:45, importance:"high"}
+  ];
+  save(); render();
+  $("itemStatus").textContent = "Example plan loaded — edit the list to match your real files. Example sizes are made up.";
+});
+$("untickBtn").addEventListener("click", function(){
+  state.checks = {}; state.restore = {};
+  save(); render();
+});
+$("copiesInput").addEventListener("change", function(){ state.copies = Number(this.value); save(); render(); });
+$("headroomInput").addEventListener("change", function(){ state.headroom = Number(this.value); save(); render(); });
+document.querySelectorAll("[data-schedule]").forEach(function(b){
+  b.addEventListener("click", function(){ state.schedule = b.getAttribute("data-schedule"); save(); render(); });
+});
+$("lastTested").addEventListener("change", function(){ state.lastTested = this.value; save(); render(); });
+$("copyBtn").addEventListener("click", function(){
+  var ta = $("summaryText");
+  ta.select();
+  var done = function(msg){ $("copyStatus").textContent = msg; };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(function(){ done("Summary copied."); }, function(){ done("Summary selected — press Ctrl/Cmd+C to copy it."); });
+  } else {
+    try{ document.execCommand("copy"); done("Summary copied."); }
+    catch(e){ done("Summary selected — press Ctrl/Cmd+C to copy it."); }
+  }
+});
+$("printBtn").addEventListener("click", function(){ try{ window.print(); }catch(e){} });
+$("exportBtn").addEventListener("click", function(){
+  var json = JSON.stringify(state, null, 2);
+  $("jsonText").value = json;
+  var msg = "Exported below — copy it somewhere safe.";
+  try{
+    if (window.URL && URL.createObjectURL){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([json], {type:"application/json"}));
+      a.download = "xgo-backup-plan.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      msg = "Exported below and downloaded as xgo-backup-plan.json.";
+    }
+  }catch(e){}
+  $("jsonStatus").textContent = msg;
+});
+$("importBtn").addEventListener("click", function(){
+  try{
+    var p = JSON.parse($("jsonText").value);
+    if (!p || !Array.isArray(p.items)) throw new Error("bad shape");
+    p.items.forEach(function(it){
+      if (!it || typeof it.name !== "string") throw new Error("bad item");
+      it.category = ["files","photos","projects","other"].indexOf(it.category) >= 0 ? it.category : "other";
+      it.importance = ["low","medium","high","critical"].indexOf(it.importance) >= 0 ? it.importance : "medium";
+      it.sizeGB = Math.max(0, Number(it.sizeGB) || 0);
+    });
+    if (!SCHEDULES[p.schedule]) p.schedule = "weekly";
+    state = Object.assign(fresh(), p);
+    save(); render();
+    $("jsonStatus").textContent = "Imported " + state.items.length + " item(s).";
+  }catch(e){
+    $("jsonStatus").innerHTML = '<span class="err">That JSON could not be imported — paste an export from this planner and try again. Nothing was changed.</span>';
+  }
+});
+var resetArmed = false;
+$("resetBtn").addEventListener("click", function(){
+  if (!resetArmed){
+    resetArmed = true;
+    this.textContent = "Tap again to confirm delete everything";
+    this.classList.add("armed");
+    return;
+  }
+  resetArmed = false;
+  this.textContent = "Delete everything / reset";
+  this.classList.remove("armed");
+  state = fresh();
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  save(); render();
+  $("jsonStatus").textContent = "Plan deleted from this browser. Fresh start.";
+  $("itemStatus").textContent = "";
+});
+document.querySelectorAll(".rail button[data-xgo-target]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll(".rail button").forEach(function(b){ b.classList.remove("on"); b.removeAttribute("aria-current"); });
+    btn.classList.add("on");
+    btn.setAttribute("aria-current", "true");
+    var t = btn.getAttribute("data-xgo-target");
+    var el = t === "top" ? document.body : (t === "help" ? $("xgo-help") : $(t));
+    if (el && el.scrollIntoView){ try{ el.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }
+  });
+});
+load();
+render();
+window.XgoBackup = {calcStorage:calcStorage, progressPct:progressPct, fmtGB:fmtGB, totalGB:totalGB, summaryText:summaryText, getState:function(){ return state; }, CHECKS:CHECKS, RESTORE:RESTORE};
+</script>
+</body>
+</html>
