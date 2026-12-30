@@ -29,7 +29,7 @@ check("spec help: steps, honest limits, privacy, licence", !!help && help.textCo
 check("spec phone css: rail padding + no overflow-x", html.includes("padding-left:64px") && html.includes("overflow-x:hidden") && html.includes(".rail{position:fixed;left:0"));
 check("spec focus visible + reduced motion + print", html.includes(":focus-visible") && html.includes("prefers-reduced-motion") && html.includes("@media print"));
 check("spec local/offline-first privacy note", html.includes("Local/offline-first privacy") && html.includes("data stays on this device"));
-check("spec US$19 suggested price shown", html.includes("US$19"));
+check("spec A$20/month suggested price shown", html.includes("A$20/month"));
 check("spec copyright line", html.includes("© 2026 Joel Garland / Xgo") && html.includes("All Rights Reserved"));
 
 // --- honest limits, no network ---
@@ -40,7 +40,9 @@ check("honest: estimates only", /estimates only/i.test(html));
 check("honest: no reminders claim", /sends no reminders/i.test(html));
 check("no fetch/XHR/WebSocket", !/fetch\(|XMLHttpRequest|WebSocket/.test(html));
 check("no external scripts/links/images", !/<script[^>]+src=|<link[^>]+href="(?!data:image\/webp;base64,)|<img[^>]+src="http/i.test(html));
-check("no external URLs at all", !/https?:\/\//.test(html));
+check("no external URLs except Stripe/PayPal subscription", !/https?:\/\//.test(html.replace(/https:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|www\.paypal\.com)\/[^\s\"'<]+/g, "")));
+check("subscription-only Stripe+PayPal buttons present", html.includes('id="xgo-subscribe"') && html.includes('Subscribe with Stripe — A$20/month') && html.includes('Subscribe with PayPal — A$20/month') && !html.includes('Buy Now') && readme.includes('Subscribe with Stripe — A$20/month') && readme.includes('Subscribe with PayPal — A$20/month'));
+check("subscription-only Stripe+PayPal buttons present", html.includes('id="xgo-subscribe"') && html.includes('Subscribe with Stripe — A$20/month') && html.includes('Subscribe with PayPal — A$20/month') && !html.includes('Buy Now') && readme.includes('Subscribe with Stripe — A$20/month') && readme.includes('Subscribe with PayPal — A$20/month'));
 check("data in localStorage only", html.includes("localStorage") && html.includes("xgo-backup-planner-v1000"));
 
 // --- sections & controls exist ---
@@ -157,7 +159,7 @@ check("contributing PR only + moelzy merges", /pull request/i.test(contrib) && c
 check("branch protection doc present", fs.readFileSync(path.join(__dirname, "BRANCH-PROTECTION.md"), "utf8").includes("main"));
 check("code of conduct present", /be kind/i.test(fs.readFileSync(path.join(__dirname, "CODE_OF_CONDUCT.md"), "utf8")));
 check("readme title + version", readme.includes("# Xgo Backup Planner") && readme.includes("v1000.0"));
-check("readme price US$19", readme.includes("US$19"));
+check("readme price A$20/month", readme.includes("A$20/month"));
 check("readme honest limits", /does not back up/i.test(readme) && /estimates only/i.test(readme));
 check("readme spec section + guide/promo", readme.includes("## New specifications v1000.0") && readme.includes("guide.png") && readme.includes("promo.mp4"));
 check("readme permission rules", readme.includes("moelzy merges") && readme.includes("All Rights Reserved"));
